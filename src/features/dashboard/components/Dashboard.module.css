@@ -1,0 +1,152 @@
+/* DASHBOARD */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.dashboard-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.card-header {
+  margin-bottom: 20px;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* kpi */
+
+.dashboard-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+  margin-top: 24px;
+}
+
+.kpi-card {
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-primary);
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.kpi-card:hover {
+  transition: 0.3s ease;
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  border-color: rgba(148, 163, 184, 0.5);
+}
+
+.kpi-card label {
+  display: block;
+  font-size: 13px;
+  color: var(--color-text-2);
+  margin-bottom: 8px;
+}
+
+.kpi-card-value {
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--color-text);
+}
+
+.kpi-description {
+  margin-top: 8px;
+  color: var(--color-text-2);
+  font-size: 13px;
+}
+
+
+/* Recent Tasks */
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.recent-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recent-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.recent-item h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.recent-item span {
+  font-size: 13px;
+}
+
+/* badge */
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+
+  background: var(--color-bg-3);
+} 
+
+/* quick action */
+
+.quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quick-actions button {
+  width: 100%;
+}
+
+/* sustem status */
+
+.system-status {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.status-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}

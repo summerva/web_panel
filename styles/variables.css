@@ -1,0 +1,51 @@
+:root {
+  /* ЦВЕТА */
+  --color-bg: #1e1033;
+  --color-surface: #261545;
+  --color-surface-2: #31185c;
+  --color-bg-3: #3a1f6a;
+  --color-bg-main: #140a24;
+  --color-input: #28163f;
+
+  /* ТЕКСТ */
+  --color-text: #f5f0ff;
+  --color-text-2: #cdbde8;
+  --color-text-disabled: #8f7aa9;
+
+  /* АКЦЕНТЫ */
+  --color-primary: #ff4696;
+  --color-hover-primary: #ff6aa8;
+  --color-border: #3b2457;
+  --color-border-2: #4a2d6c;
+
+  /* СТАТУСЫ */
+  --status-success: #22c55e;
+  --status-error: #ef4444;
+  --status-warning: #f59e0b;
+  --status-info: #0ea5e9;
+
+  /* что-то */
+  --border-radius: 8px;
+  --sidebar-width: 260px;
+  --card-padding: 24px;
+  --page-gap: 40px;
+  --transition: 0.25s ease;
+}
+
+[data-theme="light"] {
+  --color-bg-main: #fff8ee;
+  --color-bg: #fffaf4;
+  --color-surface: #ffffff;
+  --color-surface-2: #fff1de;
+  --color-bg-3: #ffe3bd;
+  --color-input: #ffffff;
+
+  --color-text: #1f1140;
+  --color-text-2: #5f4b7a;
+  --color-text-disabled: #9b87b3;
+
+  --color-primary: #6a00f4;
+  --color-hover-primary: #7b1cff;
+  --color-border: #e4cfae;
+  --color-border-2: #d7bc92;
+}
