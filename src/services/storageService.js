@@ -1,5 +1,5 @@
 export async function getOrganizationData() {
-  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/deploy`);
+  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}deploy`);
 
   console.log("response:", response);
 
@@ -18,7 +18,7 @@ export async function getOrganizationData() {
 }
 
 export async function getPvdcList(orgName) {
-  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/deploy`);
+  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}deploy`);
 
   if (!response.ok) {
     throw new Error("Ошибка при получении PVDC");
@@ -39,7 +39,7 @@ export async function getPvdcList(orgName) {
 }
 
 export async function getStoragePolicies(orgName, pvdcName) {
-  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/deploy`);
+  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}deploy`);
 
   if (!response.ok) {
     throw new Error("Ошибка при получении Storage Policies");
