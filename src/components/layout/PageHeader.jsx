@@ -1,4 +1,4 @@
-const PageHeader = (props) => {
+ const PageHeader = (props) => {
     const { title, description } = props;
 
     return (

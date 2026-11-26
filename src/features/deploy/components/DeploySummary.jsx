@@ -3,7 +3,7 @@ import Card from "../../../components/ui/Card";
 import Button from "../../../components/ui/Button";
 import SummaryItem from "../../../components/ui/SummaryItem";
 
-const DeploySummary = ({ deployData, handleSubmit }) => {
+const DeploySummary = ({ deployData, pending }) => {
   const summaryFields = [
     {
       label: "Название организации",
@@ -62,8 +62,8 @@ const DeploySummary = ({ deployData, handleSubmit }) => {
         ))}
         {/* <ProgressBar value={65} /> */}
       </div>
-      <Button className="summary-btn" type="submit" onClick={handleSubmit}>
-        Deploy
+      <Button className="summary-btn" type="submit" disabled={pending}>
+        {pending ? "Отправка…" : "Deploy"}
       </Button>
     </Card>
   );

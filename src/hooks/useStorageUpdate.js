@@ -1,188 +1,74 @@
-import { useEffect, useState } from "react";
-
-import {
-  getOrganizationData,
-  getPvdcList,
-  getStoragePolicies,
-} from "../services/storageService";
-
-export const useStorageUpdate = () => {
-  const [storageData, setStorageData] = useState({
-    org_name: "",
-    pvdc_name: "",
-    storage_policy_name: "",
-    new_capacity: "3000",
-  });
-
-  const [organizations, setOrganizations] = useState([]);
-  const [pvdcs, setPvdcs] = useState([]);
-  const [policies, setPolicies] = useState([]);
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  // Общий обработчик для обычных полей
-  const handleChange = (field) => (e) => {
-    const value = e.target.value;
-
-    setStorageData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  // Получаем организации при открытии страницы
+import { isLocalData } from '../services/apiClient.js';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { getStorageCatalog, updateStorage } from '../services/storageService.js';
+import { getOrganizations, getPvdcs, getPolicies, selectOrganization, selectPvdc, validateStorageData } from '../features/storage/model/storageModel.js';
+const options = names => names.map(name => ({ value: name, label: name }));
+export function useStorageUpdate() {
+  const [catalog, setCatalog] = useState([]);
+  const [storageData, setStorageData] = useState({ org_name: '', pvdc_name: '', storage_policy_name: '', new_capacity: '3000' });
+  const [load, setLoad] = useState({ status: 'loading', message: '' });
+  const [attempt, setAttempt] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [submission, setSubmission] = useState({ status: 'idle', message: '' });
+  const inFlight = useRef(null);
   useEffect(() => {
-    const loadOrganizations = async () => {
+    const controller = new AbortController();
+    async function loadCatalog() {
       try {
-        setLoading(true);
-        setError("");
-
-        const data = await getOrganizationData();
-
-        setOrganizations(data);
-
-        if (data.length > 0) {
-          const firstOrg = data[0];
-
-          setStorageData((prev) => ({
-            ...prev,
-            org_name: firstOrg,
-          }));
-
-          const pvdcData = await getPvdcList(firstOrg);
-
-          setPvdcs(pvdcData);
-
-          if (pvdcData.length > 0) {
-            const firstPvdc = pvdcData[0];
-
-            setStorageData((prev) => ({
-              ...prev,
-              pvdc_name: firstPvdc,
-            }));
-
-            const policyData = await getStoragePolicies(firstOrg, firstPvdc);
-
-            setPolicies(policyData);
-
-            if (policyData.length > 0) {
-              setStorageData((prev) => ({
-                ...prev,
-                storage_policy_name: policyData[0],
-              }));
-            }
-          }
-        }
+        const data = await getStorageCatalog(controller.signal);
+        if (controller.signal.aborted) return;
+        setCatalog(data);
+        setStorageData(prev => ({ ...prev, ...selectOrganization(data, getOrganizations(data)[0] || '') }));
+        setLoad({ status: 'ready', message: '' });
       } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoad({ status: 'error', message: error.message });
       }
-    };
-
-    loadOrganizations();
-  }, []);
-
-  // Organization -> pVDC
-  const handleOrganizationChange = async (e) => {
-    const orgName = e.target.value;
-
-    setStorageData((prev) => ({
-      ...prev,
-      org_name: orgName,
-      pvdc_name: "",
-      storage_policy_name: "",
-    }));
-
-    setPvdcs([]);
-    setPolicies([]);
-
-    if (!orgName) {
-      return;
     }
-
+    loadCatalog();
+    return () => controller.abort();
+  }, [attempt]);
+  useEffect(() => () => inFlight.current?.abort(), []);
+  const organizations = useMemo(() => options(getOrganizations(catalog)), [catalog]);
+  const pvdcs = useMemo(() => options(getPvdcs(catalog, storageData.org_name)), [catalog, storageData.org_name]);
+  const policies = useMemo(() => options(getPolicies(catalog, storageData.org_name, storageData.pvdc_name)), [catalog, storageData.org_name, storageData.pvdc_name]);
+  const errors = validateStorageData(storageData, catalog);
+  const visibleErrors = submitted ? errors : {};
+  const clearResult = () => setSubmission({ status: 'idle', message: '' });
+  const handleOrganizationChange = e => {
+    const org = e.target.value;
+    setStorageData(prev => ({ ...prev, ...selectOrganization(catalog, org) }));
+    clearResult();
+  };
+  const handlePvdcChange = e => {
+    const pvdc = e.target.value;
+    setStorageData(prev => ({ ...prev, ...selectPvdc(catalog, prev.org_name, pvdc) }));
+    clearResult();
+  };
+  const handleChange = field => e => {
+    const value = e.target.value;
+    setStorageData(prev => prev[field] === value ? prev : { ...prev, [field]: value });
+    clearResult();
+  };
+  const retry = () => { setLoad({ status: 'loading', message: '' }); setAttempt(prev => prev + 1); };
+  const current = catalog.find(row => row.org_name === storageData.org_name && row.pvdc_name === storageData.pvdc_name && row.storage_policy_name === storageData.storage_policy_name);
+  const handleSubmit = async e => {
+    e.preventDefault();
+    if (inFlight.current || load.status !== 'ready') return;
+    setSubmitted(true);
+    if (Object.keys(errors).length) { setSubmission({ status: 'error', message: 'Проверьте параметры хранилища.' }); return; }
+    const controller = new AbortController();
+    inFlight.current = controller;
+    const payload = { ...storageData, new_capacity: Number(storageData.new_capacity) };
+    setSubmission({ status: 'pending', message: '' });
     try {
-      setLoading(true);
-      setError("");
-
-      const pvdcData = await getPvdcList(orgName);
-
-      setPvdcs(pvdcData);
-
-      if (pvdcData.length > 0) {
-        const firstPvdc = pvdcData[0];
-
-        setStorageData((prev) => ({
-          ...prev,
-          org_name: orgName,
-          pvdc_name: firstPvdc,
-        }));
-
-        const policyData = await getStoragePolicies(orgName, firstPvdc);
-
-        console.log("Storage policies:", policyData);
-
-        setPolicies(policyData);
-
-        if (policyData.length > 0) {
-          setStorageData((prev) => ({
-            ...prev,
-            org_name: orgName,
-            pvdc_name: firstPvdc,
-            storage_policy_name: policyData[0],
-          }));
-        }
-      }
+      await updateStorage(payload, controller.signal);
+      if (controller.signal.aborted) return;
+      setCatalog(prev => prev.map(row => row.org_name === payload.org_name && row.pvdc_name === payload.pvdc_name && row.storage_policy_name === payload.storage_policy_name ? { ...row, capacity_gb: payload.new_capacity } : row));
+      setSubmitted(false);
+      setSubmission({ status: 'success', message: isLocalData ? `Настройки хранилища сохранены: ${payload.new_capacity} GB` : `Ёмкость обновлена: ${payload.new_capacity} GB` });
     } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
+      if (!controller.signal.aborted) setSubmission({ status: 'error', message: error.message });
+    } finally { inFlight.current = null; }
   };
-  // VDC -> Storage Policies
-  const handlePvdcChange = async (e) => {
-    const pvdcName = e.target.value;
-
-    setStorageData((prev) => ({
-      ...prev,
-      pvdc_name: pvdcName,
-      storage_policy_name: "",
-    }));
-
-    setPolicies([]);
-
-    if (!pvdcName) {
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError("");
-
-      const data = await getStoragePolicies(storageData.org_name, pvdcName);
-
-      setPolicies(data);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return {
-    storageData,
-    setStorageData,
-
-    organizations,
-    pvdcs,
-    policies,
-
-    loading,
-    error,
-
-    handleChange,
-    handleOrganizationChange,
-    handlePvdcChange,
-  };
-};
+  return { storageData, organizations, pvdcs, policies, load, submission, visibleErrors, current, retry, handleChange, handleOrganizationChange, handlePvdcChange, handleSubmit };
+}

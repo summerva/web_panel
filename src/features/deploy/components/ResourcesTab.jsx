@@ -1,76 +1,13 @@
-import Card from "../../../components/ui/Card";
-import FormField from "../../../components/ui/FormField";
-import SelectField from "../../../components/ui/SelectField";
-
-const ResourcesTab = (props) => {
-  const { data, onChange, onBlur, errors } = props;
-  return (
-    <Card>
-      <SelectField
-        label="PVDC Name"
-        required
-        value={data.pvdc_name}
-        onChange={onChange("pvdc_name")}
-        onBlur={onBlur("pvdc_name")}
-        options={[
-          {
-            value: "PVDC-1",
-            label: "PVDC-1",
-          },
-          {
-            value: "PVDC-2",
-            label: "PVDC-2",
-          },
-        ]}
-      />
-
-      <FormField
-        label="CPU Cores"
-        type="number"
-        placeholder="CPU"
-        value={data.cpu_cores}
-        onChange={onChange("cpu_cores")}
-        onBlur={onBlur("cpu_cores")}
-      />
-      {errors.cpu_cores && <span className="error">{errors.cpu_cores}</span>}
-      <FormField
-        label="Memory (GB)"
-        type="number"
-        placeholder="GB"
-        value={data.memory_gb}
-        onChange={onChange("memory_gb")}
-        onBlur={onBlur("memory_gb")}
-      />
-      {errors.memory_gb && <span className="error">{errors.memory_gb}</span>}
-      <FormField
-        label="Storage Limit (GB)"
-        type="number"
-        placeholder="GB"
-        value={data.storage_limit_gb}
-        onChange={onChange("storage_limit_gb")}
-        onBlur={onBlur("storage_limit_gb")}
-      />
-      {errors.storage_limit_gb && <span className="error">{errors.storage_limit_gb}</span>}
-      <SelectField
-        label="Storage Policy Name"
-        required
-        value={data.storage_policy_name}
-        onChange={onChange("storage_policy_name")}
-        onBlur={onBlur("storage_policy_name")}
-        options={[
-          {
-            value: "Gold",
-            label: "Gold",
-          },
-          {
-            value: "Silver",
-            label: "Silver",
-          },
-        ]}
-      />
-      {errors.storage_policy_name && <span className="error">{errors.storage_policy_name}</span>}
-    </Card>
-  );
-};
-
-export default ResourcesTab;
+import Card from '../../../components/ui/Card';
+import FormField from '../../../components/ui/FormField';
+import SelectField from '../../../components/ui/SelectField';
+const pvdcs = ['PVDC-1', 'PVDC-2'].map(value => ({ value, label: value }));
+const policies = ['Gold', 'Silver'].map(value => ({ value, label: value }));
+const numbers = [['cpu_cores', 'CPU Cores'], ['memory_gb', 'Memory (GB)'], ['storage_limit_gb', 'Storage Limit (GB)']];
+export default function ResourcesTab({ data, onChange, onBlur, errors }) {
+  return <Card>
+    <SelectField label="PVDC Name" required value={data.pvdc_name} options={pvdcs} onChange={onChange('pvdc_name')} onBlur={onBlur('pvdc_name')} error={errors.pvdc_name} />
+    {numbers.map(([field, label]) => <FormField key={field} label={label} type="number" min="1" step="1" value={data[field]} onChange={onChange(field)} onBlur={onBlur(field)} error={errors[field]} />)}
+    <SelectField label="Storage Policy Name" required value={data.storage_policy_name} options={policies} onChange={onChange('storage_policy_name')} onBlur={onBlur('storage_policy_name')} error={errors.storage_policy_name} />
+  </Card>;
+}
